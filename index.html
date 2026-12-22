@@ -148,6 +148,14 @@ body.finale-mode #board-controls{opacity:0;visibility:hidden}
 @media(max-width:620px){#team-intro-slide{padding:18px 16px 82px}#team-intro-slide h2{font-size:clamp(23px,6vw,35px);margin-bottom:20px}#team-intro-slide ul{grid-template-columns:1fr;row-gap:clamp(6px,1.2vh,12px)}#team-intro-slide li{font-size:clamp(15px,4.5vw,22px)}}
 @media(max-height:470px){#team-intro-slide{padding:12px 22px 64px}#team-intro-slide h2{font-size:25px;margin-bottom:14px}#team-intro-slide h2::after{margin-top:8px}#team-intro-slide ul{grid-template-columns:1fr 1fr;row-gap:8px}#team-intro-slide li{font-size:clamp(14px,2.6vw,22px)}}
 @media(prefers-reduced-motion:reduce){#team-intro-slide,#team-intro-slide .team-content{transition:none!important}}
+
+/* Full-viewport lecture board, preserving the original screenshots and finale. */
+#board-fullscreen{position:fixed;inset:0;z-index:9;background:#101018;display:grid;place-items:center;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .42s ease,visibility 0s linear .42s}
+#board-fullscreen.active{visibility:visible;opacity:1;transition:opacity .42s ease,visibility 0s}
+#board-fullscreen img{width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:contain;object-position:center}
+body.board-wide #board-fullscreen.active,body.finale-mode #board-fullscreen.active{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+body.board-mode #board-controls{z-index:11}
+@media(prefers-reduced-motion:reduce){#board-fullscreen{transition:none!important}}
 </style>
 <!-- Cormorant Garamond title font license
 Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
@@ -258,6 +266,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="tx" id="x3"><p class="l sm">The main building</p><h2 class="disp">Down the<br>corridor</h2></div><p class="bd" id="y3">Lockers, labs and lecture rooms. Your day starts here.</p>
 <div class="tx" id="x4"><p class="l sm">Lecture Hall 1</p><h2 class="disp">Lights down,<br>screen up</h2></div><p class="bd" id="y4">Push the door. Class is about to begin.</p>
 <div id="thank-you-finale" aria-hidden="true"><h1>Thank <em>you</em></h1></div>
+<section id="board-fullscreen" aria-label="Full-screen lecture presentation" aria-hidden="true"><img id="board-fullscreen-image" alt=""></section>
 <div id="board-controls" aria-hidden="true" role="status" aria-live="polite"><div id="board-caption"></div><div id="board-progress"></div></div>
 
 <div class="rail"><i id="rl"></i></div><p class="hint sm" id="hint">Scroll to<br>fly in</p><div id="seat-status" aria-hidden="true">Scroll to continue ↓</div><div id="nfc-status" aria-hidden="true"><div id="nfc-symbol">NFC</div><div><div id="nfc-title">Smart campus access</div><div id="nfc-detail">NFC · Digital student ID</div></div></div><div id="gate-greeting" aria-hidden="true"><span id="greeting-title">Welcome to UniVerse</span><small id="greeting-hint">Scroll to sign in ↓</small></div>
@@ -367,6 +376,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  const rotor=$('station-rotor'), front=$('station-front'), side=$('station-side'), incoming=$('station-incoming');
  const count=$('station-count'),label=$('station-label'),caption=$('station-caption'),hint=$('station-hint');
  const track=$('t'), DURATION=reduced?0:590;
+ const fullBoard=$('board-fullscreen'),fullBoardImage=$('board-fullscreen-image');
  let layout=[],travel=1,step=1,busyUntil=0,lastWheel=-Infinity,wheelDirection=0,wheelDelta=0;
  let shownStation=-1,shownIndex=-1,desiredIndex=-1,turning=false,turnToken=0,timer=0;
  let touch=null,boardIndex=0;
@@ -429,6 +439,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  function syncView(){
    const st=state(),s=st.station;
    if(!s?.board)boardIndex=0;
+   const boardActive=s?.board===true;
+   if(boardActive){put(fullBoardImage,s.slides[st.index]);}
+   fullBoard.classList.toggle('active',boardActive);
+   fullBoard.setAttribute('aria-hidden',String(!boardActive));
    if(!s||st.index<0||s.board){
      if(shownStation!==-1){resetRotor();shownStation=-1;shownIndex=-1;desiredIndex=-1}
      layer.classList.remove('active');layer.setAttribute('aria-hidden','true');layer.inert=true;
@@ -496,7 +510,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    const board=state().station;
    if(board?.board){
      if(e.key===' '||e.code==='Space'){
-       e.preventDefault();if(!e.repeat)boardIndex=clamp(boardIndex+(e.shiftKey?-1:1),0,board.slides.length-1);
+       e.preventDefault();if(!e.repeat){boardIndex=clamp(boardIndex+(e.shiftKey?-1:1),0,board.slides.length-1);syncView();}
        return;
      }
      if(e.key==='Escape'){e.preventDefault();if(!e.repeat){boardIndex=0;move(board.start-Math.min(90,step*.16),true,760)}return}
@@ -1577,6 +1591,10 @@ function loop(){
  const boardMode=stationState.station?.board===true,attendanceMode=boardMode&&boardSlides[stationState.index]?.attendance===true;
  const hostTime=performance.now()/1000;
  attendanceFrame(hostTime,boardMode,attendanceMode);
+ // Keep the board full-screen until the original attendance animation pulls back.
+ const revealWide=attendanceMode&&attendanceWide>.001;
+ document.body.classList.toggle('board-wide',revealWide);
+ $('board-fullscreen').setAttribute('aria-hidden',String(!boardMode||revealWide));
  // Let the complete wide shot and the raised phones breathe before the closing title.
  const finaleVisible=attendanceMode&&attendanceWide>=.999&&hostTime-attendanceEpoch>=(hostMotionReduced?2.0:6.35);
  const finale=$('thank-you-finale');finale.classList.toggle('active',finaleVisible);finale.setAttribute('aria-hidden',finaleVisible?'false':'true');
