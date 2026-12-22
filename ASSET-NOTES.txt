@@ -1,0 +1,11 @@
+UniVerse render asset notes
+
+Run this folder through a local HTTP server. render-assets.js loads Three.js r128 example loaders from jsDelivr. HDR and GLB loading requires internet; the original scene is the fallback if loading fails.
+
+HDRI and textures: Poly Haven, CC0. https://polyhaven.com/
+
+CarConcept.glb: glTF conversion and optimization by Eric Chadwick and Darmstadt Graphics Group GmbH, CC BY 4.0. Original model by Unity Fan (CC0). The model is scaled and cloned here.
+Source: https://github.com/studio-public-demos/car-concept-3d-dashboard/blob/main/ATTRIBUTIONS.md
+License: https://creativecommons.org/licenses/by/4.0/
+
+Trees remain procedural; no verified realistic alpha-cutout tree GLB was integrated.
