@@ -137,9 +137,9 @@ body.finale-mode #board-controls{opacity:0;visibility:hidden}
 body.finale-mode #board-fullscreen.active{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
 body.board-mode:not(.board-qr-mode) #board-controls{display:none!important}
 /* Center the screenshot and reserve both side lanes; the student occupies the right lane. */
-#station-layer.corridor-presentation .station-shell{width:min(63vw,calc((100vh - 136px)*1.777778),1540px)}
+#station-layer.corridor-presentation .station-shell{width:min(80vw,calc((100vh - 116px)*1.777778),1800px)}
 #station-layer.corridor-presentation{background:radial-gradient(ellipse at 50% 50%,rgba(8,16,25,.18) 0%,rgba(8,16,25,.035) 50%,transparent 75%)}
-@media(max-width:700px){#station-layer.corridor-presentation .station-shell{width:min(61vw,calc((100vh - 125px)*1.777778));gap:7px}}
+@media(max-width:700px){#station-layer.corridor-presentation .station-shell{width:min(73vw,calc((100vh - 125px)*1.777778));gap:7px}}
 @media(prefers-reduced-motion:reduce){#board-fullscreen{transition:none!important}}
 </style>
 <!-- Cormorant Garamond title font license
@@ -1364,9 +1364,9 @@ function animateJourney(time,progress,stationState,cameraZ,scanLift=0){
  const corridorWeight=jSmooth(.37,.4,progress)*(1-jSmooth(.654,.675,progress));
  if(corridorWeight>0){
    const t=Math.tan(C.fov*Math.PI/360), a=Math.max(.35,C.aspect);
-   const target=.80;
-   const depth=clampCorridor(1.88/(target*t*a),2.0,5.7);
-   const right=Math.min(2.12,target*t*a*depth);
+   const target=a<.85?.85:.89;
+   const depth=clampCorridor(2.08/(target*t*a),1.65,5.7);
+   const right=Math.min(2.16,target*t*a*depth);
    x=lp(x,right,corridorWeight);z=lp(z,cameraZ-depth,corridorWeight);
  }
  // Cross into an actually empty chair in row eight, then lower into it.
