@@ -152,9 +152,9 @@ body.finale-mode #board-controls{opacity:0;visibility:hidden}
 /* Full-viewport lecture board, preserving the original screenshots and finale. */
 #board-fullscreen{position:fixed;inset:0;z-index:9;background:#101018;display:grid;place-items:center;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .42s ease,visibility 0s linear .42s}
 #board-fullscreen.active{visibility:visible;opacity:1;transition:opacity .42s ease,visibility 0s}
-#board-fullscreen img{width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:contain;object-position:center}
-body.board-wide #board-fullscreen.active,body.finale-mode #board-fullscreen.active{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
-body.board-mode #board-controls{z-index:11}
+#board-fullscreen img{width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:fill;object-position:center}
+body.finale-mode #board-fullscreen.active{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+body.board-mode #board-controls{display:none!important}
 @media(prefers-reduced-motion:reduce){#board-fullscreen{transition:none!important}}
 </style>
 <!-- Cormorant Garamond title font license
@@ -1594,10 +1594,10 @@ function loop(){
  // Keep the board full-screen until the original attendance animation pulls back.
  const revealWide=attendanceMode&&attendanceWide>.001;
  document.body.classList.toggle('board-wide',revealWide);
- $('board-fullscreen').setAttribute('aria-hidden',String(!boardMode||revealWide));
+ $('board-fullscreen').setAttribute('aria-hidden',String(!boardMode));
  // Let the complete wide shot and the raised phones breathe before the closing title.
  const finaleVisible=attendanceMode&&attendanceWide>=.999&&hostTime-attendanceEpoch>=(hostMotionReduced?2.0:6.35);
- const finale=$('thank-you-finale');finale.classList.toggle('active',finaleVisible);finale.setAttribute('aria-hidden',finaleVisible?'false':'true');
+ const finale=$('thank-you-finale');finale.classList.toggle('active',finaleVisible);finale.setAttribute('aria-hidden',finaleVisible?'false':'true');if(finaleVisible)$('board-fullscreen').setAttribute('aria-hidden','true');
  document.body.classList.toggle('finale-mode',finaleVisible);
  const s=stationState.progress;
  // Once a station is reached, all slide scrolling holds the exact same camera.
